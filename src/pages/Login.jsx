@@ -13,11 +13,11 @@ export default function Login() {
   const { login, register } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (isRegistering) {
       if (name.trim() && email.trim() && password.trim()) {
-        const result = register({ name, email, password });
+        const result = await register({ name, email, password });
         if (result.success) {
           toast.success(`Account created! Welcome, ${name}!`);
           navigate('/');
@@ -27,7 +27,7 @@ export default function Login() {
       }
     } else {
       if (email.trim() && password.trim()) {
-        const result = login({ email, password });
+        const result = await login({ email, password });
         if (result.success) {
           toast.success(`Welcome back!`);
           navigate('/');

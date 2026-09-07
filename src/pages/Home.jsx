@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Hero from "../components/Hero";
 import ProductCard from "../components/ProductCard";
 import { FaMoneyBillWave, FaAtom, FaSmile } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useCart } from "../CartContext";
 import { toast } from "react-toastify";
+import { productAPI } from "../services/api";
 
 const services = [
   {
@@ -60,8 +61,96 @@ const sampleProducts = [
   },
 ];
 
+const initialHomeProducts = [
+  {
+    id: 1,
+    name: "Pawbits Joint",
+    price: 134.0,
+    oldPrice: null,
+    image: "https://htmlbeans.com/html/petshop/images/img08.jpg",
+    sale: true,
+    soldOut: false,
+  },
+  {
+    id: 2,
+    name: "Vitamin K2",
+    price: 28.0,
+    oldPrice: null,
+    image: "https://htmlbeans.com/html/petshop/images/img09.jpg",
+    sale: false,
+    soldOut: false,
+  },
+  {
+    id: 3,
+    name: "Maxxiflex+",
+    price: 28.0,
+    oldPrice: null,
+    image: "https://htmlbeans.com/html/petshop/images/img10.jpg",
+    sale: true,
+    soldOut: false,
+  },
+  {
+    id: 4,
+    name: "Premier Pet+",
+    price: 42.0,
+    oldPrice: null,
+    image: "https://htmlbeans.com/html/petshop/images/img11.jpg",
+    sale: false,
+    soldOut: true,
+  },
+  {
+    id: 5,
+    name: "Calcium Pills",
+    price: 30.0,
+    oldPrice: null,
+    image: "https://htmlbeans.com/html/petshop/images/img12.jpg",
+    sale: false,
+    soldOut: false,
+  },
+  {
+    id: 6,
+    name: "Vitamin D3",
+    price: 42.0,
+    oldPrice: 45.0,
+    image: "https://htmlbeans.com/html/petshop/images/img13.jpg",
+    sale: true,
+    soldOut: false,
+  },
+  {
+    id: 7,
+    name: "Pets Puriest",
+    price: 28.0,
+    oldPrice: null,
+    image: "https://htmlbeans.com/html/petshop/images/img14.jpg",
+    sale: false,
+    soldOut: false,
+  },
+  {
+    id: 8,
+    name: "Nutri-Pooch",
+    price: 58.0,
+    oldPrice: 62.0,
+    image: "https://htmlbeans.com/html/petshop/images/img15.jpg",
+    sale: false,
+    soldOut: false,
+  },
+];
+
 export default function Home() {
   const { addToCart } = useCart();
+  const [homeProducts, setHomeProducts] = useState(initialHomeProducts);
+
+  useEffect(() => {
+    productAPI
+      .getAll({ limit: 8 })
+      .then((res) => {
+        if (res?.data && res.data.length > 0) {
+          setHomeProducts(res.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const testimonialSlides = [
     {
       quote: "lagse var pn Aavse mja yaar ",
@@ -297,14 +386,15 @@ export default function Home() {
         {/* Categories Box Filters Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:justify-center gap-4 mb-14">
           {[
-            { label: "Cat", icon: "🐱" },
-            { label: "Dog", icon: "🐶" },
-            { label: "Birds", icon: "🦜" },
-            { label: "Cages", icon: "🏠" },
-            { label: "Foods", icon: "🛍️" },
+            { label: "Cat", icon: "🐱", query: "Cats" },
+            { label: "Dog", icon: "🐶", query: "Dogs" },
+            { label: "Birds", icon: "🦜", query: "Birds" },
+            { label: "Cages", icon: "🏠", query: "Cages" },
+            { label: "Foods", icon: "🛍️", query: "Foods" },
           ].map((cat, idx) => (
-            <button
+            <Link
               key={idx}
+              to={`/shop?category=${cat.query}`}
               className="group flex flex-col items-center justify-center w-full md:w-32 h-24 border border-gray-200 hover:border-[#8cc63f] bg-white transition-all cursor-pointer"
             >
               <span className="text-2xl mb-1 filter grayscale group-hover:grayscale-0 transition">
@@ -313,139 +403,81 @@ export default function Home() {
               <span className="text-xs font-semibold text-gray-500 group-hover:text-[#8cc63f]">
                 {cat.label}
               </span>
-            </button>
+            </Link>
           ))}
         </div>
 
         {/* Products Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10 mb-12">
-          {[
-            {
-              id: 1,
-              name: "Pawbits Joint",
-              price: 134.0,
-              oldPrice: null,
-              image: "https://htmlbeans.com/html/petshop/images/img08.jpg",
-              sale: true,
-              soldOut: false,
-            },
-            {
-              id: 2,
-              name: "Vitamin K2",
-              price: 28.0,
-              oldPrice: null,
-              image: "https://htmlbeans.com/html/petshop/images/img09.jpg",
-              sale: false,
-              soldOut: false,
-            },
-            {
-              id: 3,
-              name: "Maxxiflex+",
-              price: 28.0,
-              oldPrice: null,
-              image: "https://htmlbeans.com/html/petshop/images/img10.jpg",
-              sale: true,
-              soldOut: false,
-            },
-            {
-              id: 4,
-              name: "Premier Pet+",
-              price: 42.0,
-              oldPrice: null,
-              image: "https://htmlbeans.com/html/petshop/images/img11.jpg",
-              sale: false,
-              soldOut: true,
-            },
-            {
-              id: 5,
-              name: "Calcium Pills",
-              price: 30.0,
-              oldPrice: null,
-              image: "https://htmlbeans.com/html/petshop/images/img12.jpg",
-              sale: false,
-              soldOut: false,
-            },
-            {
-              id: 6,
-              name: "Vitamin D3",
-              price: 42.0,
-              oldPrice: 45.0,
-              image: "https://htmlbeans.com/html/petshop/images/img13.jpg",
-              sale: true,
-              soldOut: false,
-            },
-            {
-              id: 7,
-              name: "Pets Puriest",
-              price: 28.0,
-              oldPrice: null,
-              image: "https://htmlbeans.com/html/petshop/images/img14.jpg",
-              sale: false,
-              soldOut: false,
-            },
-            {
-              id: 8,
-              name: "Nutri-Pooch",
-              price: 58.0,
-              oldPrice: 62.0,
-              image: "https://htmlbeans.com/html/petshop/images/img15.jpg",
-              sale: false,
-              soldOut: false,
-            },
-          ].map((product) => (
-            <div key={product.id} className="bg-white flex flex-col text-left">
-              {/* Product Frame with Light Border */}
-              <div className="relative aspect-[4/5] border border-gray-200 p-4 flex items-center justify-center bg-white mb-3 overflow-hidden">
-                <Link to={`/shop/product/${product.id}`} className="w-full h-full flex items-center justify-center">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-300"
-                  />
-                </Link>
+          {homeProducts.map((product) => {
+            const pId = product._id || product.id;
+            return (
+              <div key={pId} className="bg-white flex flex-col text-left">
+                {/* Product Frame with Light Border */}
+                <div className="relative aspect-[4/5] border border-gray-200 p-4 flex items-center justify-center bg-white mb-3 overflow-hidden">
+                  <Link to={`/shop/product/${pId}`} className="w-full h-full flex items-center justify-center">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-300"
+                    />
+                  </Link>
 
-                {/* Blue Circular Sale Badge */}
-                {product.sale && (
-                  <span className="absolute top-2 right-2 bg-[#00b2ff] text-white text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                    Sale!
-                  </span>
-                )}
-
-                {/* Sold Out Text Overlay */}
-                {product.soldOut && (
-                  <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
-                    <span className="text-red-500 font-bold text-sm tracking-widest uppercase px-2 py-1 bg-white/95 border border-red-200 shadow-sm">
-                      SOLD OUT!
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Product Name & Light Green Price */}
-              <div className="px-1 space-y-1">
-                <h3 className="font-bold text-gray-800 text-sm hover:text-[#8cc63f] transition duration-200">
-                  <Link to={`/shop/product/${product.id}`}>{product.name}</Link>
-                </h3>
-                <div className="flex items-center gap-2 text-xs font-bold text-[#8cc63f]">
-                  {product.oldPrice && (
-                    <span className="text-gray-400 line-through font-normal">
-                      ${product.oldPrice.toFixed(2)}
+                  {/* Blue Circular Sale Badge */}
+                  {product.sale && (
+                    <span className="absolute top-2 right-2 bg-[#00b2ff] text-white text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                      Sale!
                     </span>
                   )}
-                  <span>${product.price.toFixed(2)}</span>
+
+                  {/* Sold Out Text Overlay */}
+                  {product.soldOut && (
+                    <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
+                      <span className="text-red-500 font-bold text-sm tracking-widest uppercase px-2 py-1 bg-white/95 border border-red-200 shadow-sm">
+                        SOLD OUT!
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <button 
-                  onClick={() => {
-                    addToCart({ ...product, quantity: 1 });
-                    toast.success(`${product.name} added to cart successfully!`);
-                  }}
-                  className="mt-3 w-full bg-[#222] hover:bg-[#8cc63f] text-white text-[10px] font-bold py-2.5 rounded-full uppercase tracking-wider transition-colors duration-300 cursor-pointer shadow-sm"
-                >
-                  Add To Cart
-                </button>
+
+                {/* Product Name & Light Green Price */}
+                <div className="px-1 space-y-1">
+                  <h3 className="font-bold text-gray-800 text-sm hover:text-[#8cc63f] transition duration-200">
+                    <Link to={`/shop/product/${pId}`}>{product.name}</Link>
+                  </h3>
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#8cc63f]">
+                    {product.oldPrice && (
+                      <span className="text-gray-400 line-through font-normal">
+                        ${Number(product.oldPrice).toFixed(2)}
+                      </span>
+                    )}
+                    <span>${Number(product.price).toFixed(2)}</span>
+                  </div>
+                  <button 
+                    onClick={() => {
+                      addToCart({
+                        id: pId,
+                        _id: pId,
+                        name: product.name,
+                        price: product.price,
+                        image: product.image,
+                        quantity: 1,
+                      });
+                      toast.success(`${product.name} added to cart successfully!`);
+                    }}
+                    disabled={product.soldOut}
+                    className={`mt-3 w-full text-white text-[10px] font-bold py-2.5 rounded-full uppercase tracking-wider transition-colors duration-300 shadow-sm ${
+                      product.soldOut
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-[#222] hover:bg-[#8cc63f] cursor-pointer"
+                    }`}
+                  >
+                    {product.soldOut ? "Sold Out" : "Add To Cart"}
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Rounded View All Button with Navigation Link */}

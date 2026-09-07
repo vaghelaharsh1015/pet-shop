@@ -15,11 +15,15 @@ import {
   FiX,
 } from "react-icons/fi";
 import { useAuth } from '../AuthContext';
+import { useCart } from '../CartContext';
 
 const Header = () => {
   const { user } = useAuth();
+  const { cart } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
+
+  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const toggleDropdown = (menu) => {
     if (activeDropdown === menu) setActiveDropdown(null);
@@ -86,8 +90,15 @@ const Header = () => {
                   <span>Login</span>
                 </Link>
               )}
-              <Link to="/cart" className="flex items-center gap-2 cursor-pointer hover:text-[#8cc63f] transition font-semibold text-sm">
-                <FaShoppingCart className="text-sky-500 text-lg" />
+              <Link to="/cart" className="relative flex items-center gap-2 cursor-pointer hover:text-[#8cc63f] transition font-semibold text-sm">
+                <div className="relative">
+                  <FaShoppingCart className="text-sky-500 text-lg" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-[#8cc63f] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                      {cartCount}
+                    </span>
+                  )}
+                </div>
                 <span>Cart</span>
               </Link>
             </div>
@@ -118,7 +129,6 @@ const Header = () => {
             <span className="hover:text-[#8cc63f] transition duration-300 cursor-pointer">Shop ▾</span>
             <div className="absolute left-0 top-full w-48 bg-white shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 flex flex-col capitalize font-semibold text-sm text-left">
               <Link to="/shop" className="px-5 py-3 text-gray-700 hover:bg-[#8cc63f] hover:text-white transition-colors border-b border-gray-100">Shop</Link>
-              <Link to="/shop/product/1" className="px-5 py-3 text-gray-700 hover:bg-[#8cc63f] hover:text-white transition-colors border-b border-gray-100">Shop Detail</Link>
               <Link to="/cart" className="px-5 py-3 text-gray-700 hover:bg-[#8cc63f] hover:text-white transition-colors border-b border-gray-100">Cart</Link>
               <Link to="/checkout" className="px-5 py-3 text-gray-700 hover:bg-[#8cc63f] hover:text-white transition-colors">Checkout</Link>
             </div>
@@ -140,14 +150,19 @@ const Header = () => {
         </div>
       </nav>
 
-      {/* --- MOBILE HEADER --- */}
-      <div className="lg:hidden flex justify-between items-center px-4 py-4 bg-white shadow-sm relative z-50">
-        <Link to="/" onClick={() => setIsMobileMenuOpen(false)}>
+      {/* --- MOBILE HEADER TOP BAR --- */}
+      <div className="lg:hidden flex justify-between items-center px-4 py-4 border-b border-gray-100 bg-white">
+        <Link to="/">
           <img src="https://htmlbeans.com/html/petshop/images/logo.png" alt="logo" className="w-12" />
         </Link>
-        <div className="flex items-center gap-5">
-          <Link to="/cart" className="text-sky-500 text-2xl hover:text-[#8cc63f] transition cursor-pointer">
+        <div className="flex items-center gap-4">
+          <Link to="/cart" className="relative text-gray-800 text-2xl hover:text-[#8cc63f] transition">
             <FaShoppingCart />
+            {cartCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-[#8cc63f] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
           </Link>
           <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-gray-800 text-3xl focus:outline-none hover:text-[#8cc63f] transition cursor-pointer">
             {isMobileMenuOpen ? <FiX /> : <FiMenu />}
